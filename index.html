@@ -1254,7 +1254,7 @@ details.src a{word-break:break-word}
     var remind = kind === 'below';
     if (remind) lines[lines.length - 1] = t('remind_ask');
     setShare('faw', lines.join('\n'), {
-      ref: remind ? 'R' : 'F-' + ({ mandated: 'M', must: 'V', vol: 'O' })[r.state] + r.ready,
+      ref: remind ? 'R' : 'F-' + ({ mandated: 'M', must: 'V', vol: 'O' })[r.state] + + r.ready + ':' + v.items.map(Number).join(','),
       label: remind ? t('btn_remind') : t('btn_faw_book'),
       fields: t('mail_fields')
     });
