@@ -390,6 +390,8 @@ details.src a{word-break:break-word}
               </div>
             </div>
             <div class="line"><label for="supplies" data-i18n="in_supplies"></label><span class="amt"><span class="cur" data-i18n="cur"></span><input id="supplies" inputmode="decimal" autocomplete="off" placeholder="0"></span></div>
+            <div class="line" id="vatNumRow"><label for="vatNum" data-i18n="in_vat_num"></label><input id="vatNum" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="000000000000"></div>
+            <div class="line"><label for="software" data-i18n="in_software"></label><input id="software" type="text" autocomplete="off" placeholder="" data-i18n-placeholder="ph_software"></div>
           </fieldset>
           <fieldset>
             <legend data-i18n="grp_ready"></legend>
@@ -649,7 +651,7 @@ details.src a{word-break:break-word}
   /* whatsapp: the business WhatsApp number in international format, digits only (e.g. '9689XXXXXXX'); leave empty to hide every WhatsApp button.
      Every email and WhatsApp message carries a reference in square brackets, e.g. [F-M4]: search Gmail for "[F-" to count Fawtara enquiries,
      "[P-" income-tax sign-ups, "[E]" employers and "[R]" reminder requests. */
-  var CONTACT = { email: 'hello@awaboman.com', whatsapp: '', wait: '', tool: '', linkedin: 'https://www.linkedin.com/company/awaboman' };
+  var CONTACT = { email: 'hello@awaboman.com', admin: 'admin@awaboman.com', whatsapp: '', wait: '', tool: '', linkedin: 'https://www.linkedin.com/company/awaboman' };
 
   var THRESHOLD = 42000, RATE = 0.05, NEAR_FROM = 36000;
   var DEADLINES = [['2027-10-01', 'cd_faw2'], ['2028-01-01', 'cd_pit']];
@@ -731,7 +733,8 @@ details.src a{word-break:break-word}
       mail_fields: '\n\n— Your details, so we can reply —\nName:\nCompany:\nMobile or WhatsApp:\nBest time to call (Sun–Thu):',
       btn_whats: 'Send on WhatsApp',
       faw_note: 'Awab is not an accredited service provider. We prepare your business and work alongside the provider you pick.',
-      sum_faw_title: 'Awab · Fawtara readiness check', sum_vat: 'VAT-registered', sum_supplies: 'Annual supplies',
+      in_vat_num: 'VAT registration number', in_software: 'Current invoicing software', ph_software: 'e.g. Sage, QuickBooks, SAP…',
+      sum_faw_title: 'Awab · Fawtara readiness check', sum_vat: 'VAT-registered', sum_supplies: 'Annual supplies', sum_vat_num: 'VAT number', sum_software: 'Software',
       sum_golive: 'Go-live date', sum_ready: 'In place', sum_ask_faw: 'I would like a free Fawtara readiness check.',
       chk_eyebrow: 'Self-check · income tax from 2028',
       chk_h2: 'Does the 2028 income tax apply to you?',
@@ -912,7 +915,8 @@ details.src a{word-break:break-word}
       mail_fields: '\n\n— بياناتكم لنتواصل معكم —\nالاسم:\nالمنشأة:\nالجوال أو واتساب:\nأنسب وقت للاتصال (الأحد–الخميس):',
       btn_whats: 'أرسل عبر واتساب',
       faw_note: 'أوّاب ليست مزوّد خدمة معتمداً؛ نحن نُجهّز منشأتك ونعمل إلى جانب المزوّد الذي تختاره.',
-      sum_faw_title: 'أوّاب · فحص الجاهزية لفوترة', sum_vat: 'مسجّل في ضريبة القيمة المضافة', sum_supplies: 'التوريدات السنوية',
+      in_vat_num: 'رقم التسجيل في ضريبة القيمة المضافة', in_software: 'برنامج الفوترة الحالي', ph_software: 'مثال: Sage أو QuickBooks أو SAP…',
+      sum_faw_title: 'أوّاب · فحص الجاهزية لفوترة', sum_vat: 'مسجّل في ضريبة القيمة المضافة', sum_supplies: 'التوريدات السنوية', sum_vat_num: 'رقم التسجيل الضريبي', sum_software: 'البرنامج',
       sum_golive: 'موعد التطبيق', sum_ready: 'الجاهز', sum_ask_faw: 'أرغب في فحص جاهزية مجاني لفوترة.',
       chk_eyebrow: 'فحص ذاتي · ضريبة الدخل من 2028',
       chk_h2: 'هل تنطبق عليك ضريبة الدخل في 2028؟',
@@ -1201,13 +1205,15 @@ details.src a{word-break:break-word}
   }
 
   /* ---------- Fawtara: Decision 189/2026 (VAT Executive Regulations) ---------- */
-  var EX_FAW = { vat: 'yes', supplies: 1200000, items: [true, false, true, false, false, false] };
+  var EX_FAW = { vat: 'yes', supplies: 1200000, vatNum: '123456789012', software: 'Sage 50', items: [true, false, true, false, false, false] };
   var FAW_CHIP = { mandated: 'chip chip-due', must: 'chip chip-near', vol: 'chip chip-file', below: 'chip' };
 
   function readFaw() {
     return {
       vat: $('input[name="vat"]:checked').value,
       supplies: parseAmt($('#supplies').value),
+      vatNum: ($('#vatNum').value || '').trim(),
+      software: ($('#software').value || '').trim(),
       items: [1, 2, 3, 4, 5, 6].map(function (i) { return $('#rd' + i).checked; })
     };
   }
@@ -1235,15 +1241,18 @@ details.src a{word-break:break-word}
     var ul = $('#fawGaps'); ul.textContent = '';
     v.items.forEach(function (ok, i) { if (!ok) ul.appendChild(li(t('gap' + (i + 1)))); });
     if (r.ready === 6) ul.appendChild(li(t('no_gaps')));
+    $('#vatNumRow').hidden = v.vat !== 'yes';
     var lines = [
       t('sum_faw_title'),
       t('sum_vat') + ': ' + t(v.vat === 'yes' ? 'vat_yes' : 'vat_no'),
       t('sum_supplies') + ': ' + money(v.supplies),
+      v.vat === 'yes' && v.vatNum ? t('sum_vat_num') + ': ' + v.vatNum : null,
+      v.software ? t('sum_software') + ': ' + v.software : null,
       t('sum_golive') + ': ' + fmtDate(r.date) + (r.state === 'mandated' ? '' : ' (' + t('fp_' + r.state) + ')'),
       t('sum_ready') + ': ' + readyTxt,
       '',
       t('sum_ask_faw')
-    ];
+    ].filter(function (l) { return l !== null; });
     var gaps = 6 - r.ready, kind;
     if (r.state === 'below' || r.state === 'vol') kind = r.state;
     else if (r.state === 'must') kind = 'must';
@@ -1254,7 +1263,7 @@ details.src a{word-break:break-word}
     var remind = kind === 'below';
     if (remind) lines[lines.length - 1] = t('remind_ask');
     setShare('faw', lines.join('\n'), {
-      ref: remind ? 'R' : 'F-' + ({ mandated: 'M', must: 'V', vol: 'O' })[(r.big ? 'M' : (r.state === 'vol' ? 'O' : 'V')) + r.ready + ':' + v.items.map(Number).join(','),
+      ref: remind ? 'R' : 'F-' + (r.big ? 'M' : (r.state === 'vol' ? 'O' : 'V')) + r.ready + ':' + v.items.map(Number).join(','),
       label: remind ? t('btn_remind') : t('btn_faw_book'),
       fields: t('mail_fields')
     });
@@ -1262,6 +1271,8 @@ details.src a{word-break:break-word}
   function loadFaw(ex) {
     $(ex && ex.vat === 'no' ? '#vatN' : '#vatY').checked = true;
     $('#supplies').value = ex ? fmtInput(ex.supplies) : '';
+    $('#vatNum').value = ex ? (ex.vatNum || '') : '';
+    $('#software').value = ex ? (ex.software || '') : '';
     [1, 2, 3, 4, 5, 6].forEach(function (i) { $('#rd' + i).checked = !!(ex && ex.items[i - 1]); });
     $('#fawExNote').hidden = !ex;
     $('#fawMsg').textContent = '';
@@ -1274,7 +1285,10 @@ details.src a{word-break:break-word}
     return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(text) : '';
   }
   function mailLink(subject, body) {
-    return 'mailto:' + CONTACT.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    var base = 'mailto:' + CONTACT.email;
+    if (CONTACT.admin) base += '?cc=' + encodeURIComponent(CONTACT.admin) + '&';
+    else base += '?';
+    return base + 'subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
   function setLink(el, href) { if (!el) return; if (href) { el.href = href; el.hidden = false; } else { el.hidden = true; el.removeAttribute('href'); } }
   function setShare(kind, text, o) {
@@ -1358,6 +1372,7 @@ details.src a{word-break:break-word}
     root.lang = lang; root.dir = lang === 'ar' ? 'rtl' : 'ltr';
     $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
     $$('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
+    $$('[data-i18n-placeholder]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-i18n-placeholder')); });
     var btn = $('#langBtn');
     btn.textContent = t('lang_btn'); btn.setAttribute('lang', lang === 'ar' ? 'en' : 'ar'); btn.setAttribute('dir', lang === 'ar' ? 'ltr' : 'rtl'); btn.setAttribute('aria-label', t('lang_aria'));
     document.title = lang === 'ar' ? 'أوّاب — كل إقرار في موعده' : 'Awab — Every return, on time';
