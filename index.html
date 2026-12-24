@@ -370,6 +370,7 @@ details.src a{word-break:break-word}
         <p class="eyebrow" data-i18n="faw_eyebrow"></p>
         <h2 data-i18n="faw_h2"></h2>
         <p class="sec-lead" data-i18n="faw_intro"></p>
+        <p class="sec-lead"><a id="calcLink" href="fawtara-start-date.html" data-i18n="faw_calc"></a></p>
       </header>
       <div class="tool">
         <form class="sheet form" id="fawForm" novalidate>
@@ -689,6 +690,7 @@ details.src a{word-break:break-word}
       lim3: 'We are independent. We are not part of the Tax Authority and are not endorsed by it.',
       faw_eyebrow: 'Fawtara · e-invoicing',
       faw_h2: 'When must your business switch to e-invoicing?',
+      faw_calc: 'Close to OMR 5 million? Use the full calculator, which counts reverse-charge and GCC supplies.',
       faw_intro: 'Decision 189/2026 put the dates into law. VAT-registered businesses with annual supplies above OMR 5 million start on 1 April 2027. All other VAT-registered businesses start on 1 October 2027.',
       grp_business: 'Your business', q_vat: 'Registered for VAT?', vat_yes: 'Yes', vat_no: 'No',
       in_supplies: 'Annual taxable supplies',
@@ -871,6 +873,7 @@ details.src a{word-break:break-word}
       lim3: 'نحن جهة مستقلة، ولسنا جزءاً من جهاز الضرائب ولا معتمدين منه.',
       faw_eyebrow: 'فوترة · الفوترة الإلكترونية',
       faw_h2: 'متى يجب أن تنتقل منشأتك إلى الفوترة الإلكترونية؟',
+      faw_calc: 'توريداتك قريبة من 5 ملايين ريال؟ استخدم الحاسبة الكاملة التي تشمل الاحتساب العكسي وتوريدات دول المجلس.',
       faw_intro: 'حدّد القرار 189/2026 المواعيد بنص ملزم: تبدأ المنشآت المسجلة في ضريبة القيمة المضافة التي تتجاوز توريداتها السنوية 5 ملايين ريال عُماني في 1 أبريل 2027، وتبدأ بقية المنشآت المسجلة في 1 أكتوبر 2027.',
       grp_business: 'منشأتك', q_vat: 'مسجّل في ضريبة القيمة المضافة؟', vat_yes: 'نعم', vat_no: 'لا',
       in_supplies: 'التوريدات الخاضعة للضريبة سنوياً',
@@ -1370,6 +1373,7 @@ details.src a{word-break:break-word}
     lang = l === 'ar' ? 'ar' : 'en';
     var root = document.documentElement;
     root.lang = lang; root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    $('#calcLink').href = lang === 'ar' ? 'fawtara-start-date-ar.html' : 'fawtara-start-date.html';
     $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
     $$('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
     $$('[data-i18n-placeholder]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-i18n-placeholder')); });
